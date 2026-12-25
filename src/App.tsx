@@ -58,15 +58,35 @@ export default function App() {
     };
   }, []);
 
-  // Register Service Worker & track offline cache readiness
+  // Register Service Worker, bypass HTTP cache on SW checks, and auto-reload on upgrade
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
     let mounted = true;
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloaded = false;
     const swUrl = new URL('./sw.js', window.location.href).href;
 
+    const onControllerChange = () => {
+      if (hadController && !reloaded) {
+        reloaded = true;
+        window.location.reload();
+      }
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+
+    let registration: ServiceWorkerRegistration | null = null;
+    const checkUpdate = () => {
+      if (document.visibilityState === 'visible' && registration) {
+        registration.update().catch(() => {});
+      }
+    };
+    document.addEventListener('visibilitychange', checkUpdate);
+
     navigator.serviceWorker
-      .register(swUrl)
+      .register(swUrl, { updateViaCache: 'none' })
       .then((reg) => {
+        registration = reg;
+        reg.update().catch(() => {});
         if (mounted && (reg.active || navigator.serviceWorker.controller)) {
           setSwReady(true);
         }
@@ -81,6 +101,8 @@ export default function App() {
 
     return () => {
       mounted = false;
+      navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+      document.removeEventListener('visibilitychange', checkUpdate);
     };
   }, []);
 

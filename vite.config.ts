@@ -69,27 +69,32 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Always serve precached index.html for navigations (including ?sync=... or #sync=...)
+  // Network-first (with 2.5s timeout) for HTML navigations so fresh deploys appear
+  // immediately on Wi-Fi while dead zones fall back to precached index.html instantly.
   if (req.mode === 'navigate') {
     event.respondWith(
-      caches
-        .match('./index.html', { ignoreSearch: true })
-        .then((cached) => {
-          if (cached) return cached;
-          return fetch(req).then((res) => {
-            if (res.status === 200 && res.type === 'basic') {
-              const copy = res.clone();
-              caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy));
-            }
-            return res;
-          });
-        })
-        .catch(() => caches.match('./index.html', { ignoreSearch: true }))
+      (async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2500);
+        try {
+          const fresh = await fetch(req, { cache: 'no-cache', signal: controller.signal });
+          clearTimeout(timer);
+          if (fresh.status === 200 && fresh.type === 'basic') {
+            const copy = fresh.clone();
+            caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy));
+            return fresh;
+          }
+        } catch {
+          clearTimeout(timer);
+        }
+        const cached = await caches.match('./index.html', { ignoreSearch: true });
+        return cached || fetch(req);
+      })()
     );
     return;
   }
 
-  // Cache-first for all same-origin static assets (JS, CSS, SVG, PNG, manifest)
+  // Cache-first for all immutable content-hashed static assets (JS, CSS, SVG, PNG, manifest)
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
