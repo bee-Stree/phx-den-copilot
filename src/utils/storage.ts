@@ -1,7 +1,9 @@
 import { ROUTES } from '../data/routes';
-import type { MpgPreset, RouteId, TripState } from '../types';
+import type { MpgPreset, NavAppPref, RouteId, TripState } from '../types';
 
 const STORAGE_KEY = 'phx_den_copilot_state_v1';
+
+const VALID_NAV_APPS = new Set<NavAppPref>(['ask', 'google', 'waze', 'apple', 'geo']);
 
 export function getDefaultTripState(): TripState {
   return {
@@ -18,6 +20,8 @@ export function getDefaultTripState(): TripState {
     checklist: {},
     dashGaugePct: 75,
     dashGaugeStopId: 'flagstaff',
+    selectedMeals: {},
+    navApp: 'ask',
   };
 }
 
@@ -52,6 +56,18 @@ export function loadTripState(): TripState {
         ? parsed.dashGaugeStopId
         : routeStops[1]?.id ?? routeStops[0].id;
 
+    const navApp: NavAppPref =
+      parsed.navApp && VALID_NAV_APPS.has(parsed.navApp)
+        ? parsed.navApp
+        : defaults.navApp;
+
+    const selectedMeals: Record<string, string> = {};
+    if (parsed.selectedMeals && typeof parsed.selectedMeals === 'object') {
+      for (const [k, v] of Object.entries(parsed.selectedMeals)) {
+        if (typeof v === 'string') selectedMeals[k] = v;
+      }
+    }
+
     return {
       selectedRoute,
       departureTime,
@@ -83,6 +99,8 @@ export function loadTripState(): TripState {
           ? Math.max(0, Math.min(100, parsed.dashGaugePct))
           : defaults.dashGaugePct,
       dashGaugeStopId: validStopId,
+      selectedMeals,
+      navApp,
     };
   } catch {
     return defaults;

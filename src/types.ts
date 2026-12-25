@@ -4,6 +4,21 @@ export type TabId = 'route' | 'fuel' | 'prep';
 
 export type MpgPreset = 24 | 26 | 28 | 30;
 
+export type NavAppPref = 'ask' | 'google' | 'waze' | 'apple' | 'geo';
+
+export type MealSlot = 'coffee' | 'lunch' | 'dinner';
+
+export interface FoodOption {
+  id: string;
+  slot: MealSlot;
+  name: string;
+  stopId: string;
+  stopLabel: string;
+  destination: string;
+  vibe: string;
+  dogFriendly?: boolean;
+}
+
 export interface StopQuickLink {
   label: string;
   kind: 'fuel' | 'food' | 'dog' | 'coffee' | 'general';
@@ -25,10 +40,12 @@ export interface RouteStop {
   plannedDwellMinutes: number;
   /** Fraction of route's active traffic/construction buffer applied on the leg arriving at this stop (0..1) */
   bufferWeight?: number;
-  /** Primary Google Maps navigation destination string */
+  /** Primary navigation destination string */
   mapsDestination: string;
-  /** Optional quick sub-links for specific stations, parks, or lunch spots */
+  /** Optional quick sub-links for specific stations, parks, or landmarks */
   quickLinks?: StopQuickLink[];
+  /** Selectable coffee / lunch / dinner options available at this stop */
+  foodOptions?: FoodOption[];
   /** Does this stop provide verified Top Tier 91+ AKI fuel? */
   hasTopTier91: boolean;
   /** Should the fuel projection model treat this as a fill-to-100% stop? */
@@ -99,6 +116,10 @@ export interface TripState {
   /** Live Dash Gauge Check state */
   dashGaugePct: number;
   dashGaugeStopId: string;
+  /** Selected Coffee, Lunch, and Dinner option IDs keyed by `${routeId}:${slot}` or `shared:coffee` */
+  selectedMeals: Record<string, string>;
+  /** Preferred navigation app ('ask' opens universal Google Maps / Waze / Apple Maps / geo: chooser) */
+  navApp: NavAppPref;
 }
 
 export interface FuelLegProjection {
@@ -119,6 +140,7 @@ export interface SyncPayload {
   d: string;
   m: MpgPreset;
   b: [number, number, number]; // central, eastern, western buffer mins
-  g: number | null; // dogTimerStartMs (rounded to minute or full ms)
+  g: number | null; // dogTimerStartMs (epoch minutes)
   c: Record<string, [number | null, number | null]>; // check-ins
+  f?: Record<string, string>; // optional selected food/coffee picks
 }

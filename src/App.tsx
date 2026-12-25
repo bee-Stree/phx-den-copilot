@@ -2,13 +2,24 @@ import { useEffect, useMemo, useState } from 'react';
 import { DrivingHud } from './components/DrivingHud';
 import { FuelTab } from './components/FuelTab';
 import { FuelIcon, RouteIcon, ShieldCheckIcon } from './components/Icons';
+import { NavChooserModal, type NavTarget } from './components/NavChooserModal';
 import { PrepTab } from './components/PrepTab';
 import { RoutePickerModal } from './components/RoutePickerModal';
 import { RouteTab } from './components/RouteTab';
 import { SyncImportModal, SyncModal } from './components/SyncModal';
-import { getCheckInKey, ROUTES } from './data/routes';
-import type { MpgPreset, RouteId, RouteStop, TabId, TripState } from './types';
+import { getCheckInKey, getMealSelectionKey, ROUTES } from './data/routes';
+import type {
+  FoodOption,
+  MealSlot,
+  MpgPreset,
+  NavAppPref,
+  RouteId,
+  RouteStop,
+  TabId,
+  TripState,
+} from './types';
 import { computeFuelProjections } from './utils/fuel';
+import { getNavAppLabel } from './utils/navigation';
 import { getDefaultTripState, loadTripState, saveTripState } from './utils/storage';
 import {
   clearSyncParamFromUrl,
@@ -23,6 +34,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('route');
   const [routePickerOpen, setRoutePickerOpen] = useState(false);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
+  const [navTarget, setNavTarget] = useState<NavTarget | null>(null);
   const [incomingSync, setIncomingSync] = useState<DecodedSyncState | null>(() => {
     const token = extractSyncTokenFromLocation();
     return token ? decodeSyncToken(token) : null;
@@ -189,6 +201,28 @@ export default function App() {
     setState((prev) => ({ ...prev, mpg }));
   };
 
+  const handleChangeNavApp = (navApp: NavAppPref) => {
+    setState((prev) => ({ ...prev, navApp }));
+    showToast(`Nav links: ${getNavAppLabel(navApp)}`);
+  };
+
+  const handleSelectMeal = (slot: MealSlot, option: FoodOption) => {
+    const selKey = getMealSelectionKey(state.selectedRoute, slot);
+    const alreadyPicked = state.selectedMeals[selKey] === option.id;
+    setState((prev) => {
+      const nextMeals = { ...prev.selectedMeals };
+      if (alreadyPicked) {
+        delete nextMeals[selKey];
+      } else {
+        nextMeals[selKey] = option.id;
+      }
+      return { ...prev, selectedMeals: nextMeals };
+    });
+    showToast(
+      alreadyPicked ? `Cleared ${slot} pick.` : `Selected ${option.name} (${slot})`
+    );
+  };
+
   const handleResetDogTimer = () => {
     const now = Date.now();
     setNowMs(now);
@@ -210,10 +244,8 @@ export default function App() {
         ...prevEntry,
         [field]: isCheckingOn ? now : undefined,
       };
-      // If departing a non-start stop without an arrivedAt, keep arrivedAt undefined cleanly
       const nextCheckIns = { ...prev.checkIns, [key]: nextEntry };
 
-      // Starting the trip from Scottsdale automatically starts the dog timer if not running yet
       const shouldAutoStartDog =
         isCheckingOn &&
         field === 'departedAt' &&
@@ -257,6 +289,7 @@ export default function App() {
       buffers: incoming.buffers,
       dogTimerStartMs: incoming.dogTimerStartMs,
       checkIns: incoming.checkIns,
+      selectedMeals: incoming.selectedMeals ?? prev.selectedMeals,
       dashGaugeStopId: nextStops.some((s) => s.id === prev.dashGaugeStopId)
         ? prev.dashGaugeStopId
         : nextStops[1]?.id ?? nextStops[0].id,
@@ -325,6 +358,11 @@ export default function App() {
             dogResetPromptStop={dogResetPromptStop}
             onConfirmDogResetPrompt={handleResetDogTimer}
             onDismissDogResetPrompt={() => setDogResetPromptStop(null)}
+            selectedMeals={state.selectedMeals}
+            onSelectMeal={handleSelectMeal}
+            navApp={state.navApp}
+            onChangeNavApp={handleChangeNavApp}
+            onRequestNavigate={(target) => setNavTarget(target)}
           />
         )}
 
@@ -414,6 +452,13 @@ export default function App() {
         incoming={incomingSync}
         onConfirmImport={handleConfirmSyncImport}
         onCancel={handleCancelSyncImport}
+      />
+
+      <NavChooserModal
+        target={navTarget}
+        navApp={state.navApp}
+        onChangeNavApp={handleChangeNavApp}
+        onClose={() => setNavTarget(null)}
       />
 
       {/* Ephemeral Toast */}

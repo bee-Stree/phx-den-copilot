@@ -1,5 +1,19 @@
-import { buildGoogleMapsUrl, getCheckInKey } from '../data/routes';
-import type { FuelLegProjection, RouteDefinition, RouteStop, StopCheckIn } from '../types';
+import type { ReactNode } from 'react';
+import {
+  getCheckInKey,
+  getMealSelectionKey,
+  getRouteMealGroups,
+} from '../data/routes';
+import type {
+  FoodOption,
+  FuelLegProjection,
+  MealSlot,
+  NavAppPref,
+  RouteDefinition,
+  RouteStop,
+  StopCheckIn,
+} from '../types';
+import { buildNavUrl, getNavAppLabel } from '../utils/navigation';
 import {
   formatDurationMinutes,
   formatEpochToClock,
@@ -9,6 +23,7 @@ import {
 import {
   AlertTriangleIcon,
   CheckIcon,
+  CoffeeIcon,
   FuelIcon,
   NavigationIcon,
   PawIcon,
@@ -16,6 +31,7 @@ import {
   SplitBranchIcon,
   UtensilsIcon,
 } from './Icons';
+import type { NavTarget } from './NavChooserModal';
 
 interface RouteTabProps {
   route: RouteDefinition;
@@ -30,7 +46,26 @@ interface RouteTabProps {
   dogResetPromptStop: RouteStop | null;
   onConfirmDogResetPrompt: () => void;
   onDismissDogResetPrompt: () => void;
+  selectedMeals: Record<string, string>;
+  onSelectMeal: (slot: MealSlot, option: FoodOption) => void;
+  navApp: NavAppPref;
+  onChangeNavApp: (pref: NavAppPref) => void;
+  onRequestNavigate: (target: NavTarget) => void;
 }
+
+const NAV_APP_PILLS: { id: NavAppPref; label: string }[] = [
+  { id: 'ask', label: 'Ask' },
+  { id: 'google', label: 'Google' },
+  { id: 'waze', label: 'Waze' },
+  { id: 'apple', label: 'Apple' },
+  { id: 'geo', label: 'geo:' },
+];
+
+const MEAL_META: Record<MealSlot, { title: string; badge: string }> = {
+  coffee: { title: 'Morning Coffee · Flagstaff', badge: 'Coffee' },
+  lunch: { title: 'Lunch Window', badge: 'Lunch' },
+  dinner: { title: 'Dinner Window (En-Route or Sunnyside)', badge: 'Dinner' },
+};
 
 export function RouteTab({
   route,
@@ -45,8 +80,14 @@ export function RouteTab({
   dogResetPromptStop,
   onConfirmDogResetPrompt,
   onDismissDogResetPrompt,
+  selectedMeals,
+  onSelectMeal,
+  navApp,
+  onChangeNavApp,
+  onRequestNavigate,
 }: RouteTabProps) {
   const fuelMap = new Map(fuelProjections.map((p) => [p.stop.id, p]));
+  const mealGroups = getRouteMealGroups(route);
 
   // Compute live trip progress miles from furthest checked-in stop
   let completedMiles = 0;
@@ -64,9 +105,63 @@ export function RouteTab({
   );
   const milesRemaining = Math.max(0, route.totalMiles - completedMiles);
 
+  const renderNavTrigger = (
+    label: string,
+    destination: string,
+    className: string,
+    content: ReactNode,
+    id?: string
+  ) => {
+    if (navApp === 'ask') {
+      return (
+        <button
+          id={id}
+          type="button"
+          className={className}
+          onClick={() => onRequestNavigate({ label, destination })}
+        >
+          {content}
+        </button>
+      );
+    }
+    const href = buildNavUrl(navApp, destination);
+    const isGeo = navApp === 'geo';
+    return (
+      <a
+        id={id}
+        href={href}
+        target={isGeo ? undefined : '_blank'}
+        rel={isGeo ? undefined : 'noopener noreferrer'}
+        className={className}
+      >
+        {content}
+      </a>
+    );
+  };
+
+  const getMealEtaLabel = (slot: MealSlot, options: FoodOption[]): string => {
+    const firstStopId = options[0]?.stopId;
+    if (!firstStopId || !schedules[firstStopId]) return '';
+    if (slot === 'dinner') {
+      const stopIds = Array.from(new Set(options.map((o) => o.stopId)));
+      return stopIds
+        .map((sid) => {
+          const st = route.stops.find((s) => s.id === sid);
+          const sc = schedules[sid];
+          if (!st || !sc) return null;
+          const shortPlace = st.id === 'denver' ? 'Denver' : st.name.split(',')[0].split('/')[0].trim();
+          return `${shortPlace} ~${formatMinutesToClock(sc.adjustedArrivalMinutes)}`;
+        })
+        .filter(Boolean)
+        .join(' · ');
+    }
+    const sc = schedules[firstStopId];
+    return `~${formatMinutesToClock(sc.adjustedArrivalMinutes)}`;
+  };
+
   return (
     <section className="tab-panel" aria-label="Route timeline and stops">
-      {/* Playful Live MINI Trip Progress Strip */}
+      {/* Playful Live MINI Trip Progress Strip + Universal Nav App Selector */}
       <div className="trip-voyage-card">
         <div className="voyage-head">
           <div className="voyage-endpoints">
@@ -111,6 +206,110 @@ export function RouteTab({
             </span>
           </div>
         </div>
+
+        {/* Universal Navigation App Selector */}
+        <div className="nav-mode-strip">
+          <div className="nav-mode-head">
+            <span className="nav-mode-label">
+              <NavigationIcon size={13} /> Nav Links Open In:
+            </span>
+            <span className="nav-mode-active">{getNavAppLabel(navApp)}</span>
+          </div>
+          <div className="segmented-row nav-pref-row" role="group" aria-label="Preferred navigation app">
+            {NAV_APP_PILLS.map((pill) => {
+              const active = navApp === pill.id;
+              return (
+                <button
+                  key={pill.id}
+                  id={`route-navpref-${pill.id}`}
+                  type="button"
+                  className={`seg-btn seg-btn-sm ${active ? 'is-active' : ''}`}
+                  aria-pressed={active}
+                  onClick={() => onChangeNavApp(pill.id)}
+                >
+                  {pill.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Quick-Select Coffee, Lunch & Dinner Planner Card */}
+      <div className="meal-planner-card" id="meal-planner-card">
+        <div className="meal-planner-head">
+          <div>
+            <h2 className="panel-title">Coffee, Lunch &amp; Dinner Picks</h2>
+            <p className="panel-subtitle">
+              Tap to lock in your Flagstaff coffee, lunch &amp; dinner stops (syncs to both phones)
+            </p>
+          </div>
+        </div>
+
+        {(['coffee', 'lunch', 'dinner'] as MealSlot[]).map((slot) => {
+          const options = mealGroups[slot];
+          if (options.length === 0) return null;
+          const selKey = getMealSelectionKey(route.id, slot);
+          const selectedId = selectedMeals[selKey];
+          const selectedOpt = options.find((o) => o.id === selectedId) ?? null;
+          const etaLabel = getMealEtaLabel(slot, options);
+
+          return (
+            <div key={slot} className={`meal-slot-block meal-slot-${slot}`}>
+              <div className="meal-slot-header">
+                <span className="meal-slot-title">
+                  {slot === 'coffee' ? <CoffeeIcon size={15} /> : <UtensilsIcon size={15} />}
+                  <span>{MEAL_META[slot].title}</span>
+                </span>
+                {etaLabel && <span className="meal-slot-eta">{etaLabel}</span>}
+              </div>
+
+              <div className="meal-chips-grid">
+                {options.map((opt) => {
+                  const isPicked = selectedId === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      id={`meal-pick-${opt.id}`}
+                      type="button"
+                      className={`meal-chip-btn ${isPicked ? 'is-picked' : ''}`}
+                      aria-pressed={isPicked}
+                      onClick={() => onSelectMeal(slot, opt)}
+                    >
+                      <span className="meal-chip-top">
+                        <span className="meal-chip-name">{opt.name}</span>
+                        {isPicked && <CheckIcon size={14} />}
+                      </span>
+                      <span className="meal-chip-sub">
+                        {opt.stopLabel}
+                        {opt.dogFriendly ? ' · Dog OK' : ''}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {selectedOpt && (
+                <div className="meal-selected-bar">
+                  <div className="meal-selected-info">
+                    <strong>{selectedOpt.name}</strong>
+                    <span>{selectedOpt.vibe}</span>
+                  </div>
+                  {renderNavTrigger(
+                    `${selectedOpt.name} (${MEAL_META[slot].badge})`,
+                    selectedOpt.destination,
+                    'btn-meal-nav',
+                    <>
+                      <NavigationIcon size={14} />
+                      <span>Go</span>
+                    </>,
+                    `btn-nav-meal-${slot}`
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {/* Route Advisory & Buffer Toggle Banner */}
@@ -202,6 +401,20 @@ export function RouteTab({
               : ci.departedAt != null;
           const isHereNow = ci.arrivedAt != null && ci.departedAt == null && stop.role !== 'finish';
           const hasDrift = driftMinutes != null && driftMinutes !== 0;
+
+          // Check if user selected one of this stop's coffee/lunch/dinner options
+          const stopFoodOptions = stop.foodOptions ?? [];
+          const pickedFoodAtStop =
+            stopFoodOptions.find(
+              (opt) => selectedMeals[getMealSelectionKey(route.id, opt.slot)] === opt.id
+            ) ?? null;
+
+          const primaryDest = pickedFoodAtStop?.destination ?? stop.mapsDestination;
+          const primaryNavLabel = pickedFoodAtStop
+            ? `Navigate to ${pickedFoodAtStop.name}`
+            : navApp === 'ask'
+              ? 'Navigate (Maps / Waze / Apple)'
+              : `Navigate in ${getNavAppLabel(navApp)}`;
 
           return (
             <article
@@ -296,7 +509,10 @@ export function RouteTab({
                 <div className="inline-danger-banner">
                   <AlertTriangleIcon size={16} />
                   <span>
-                    <strong>Fuel Warning ({Math.round(fuel.arrivalPct)}% / {fuel.arrivalGallons.toFixed(1)} gal):</strong>{' '}
+                    <strong>
+                      Fuel Warning ({Math.round(fuel.arrivalPct)}% /{' '}
+                      {fuel.arrivalGallons.toFixed(1)} gal):
+                    </strong>{' '}
                     Arrives below 25% reserve after {fuel.milesSinceLastFill} mi from{' '}
                     {fuel.fromStopName}. Check Fuel tab!
                   </span>
@@ -325,11 +541,15 @@ export function RouteTab({
                     <PawIcon size={13} /> Dog Walkable
                   </span>
                 )}
-                {stop.foodNotes && (
+                {pickedFoodAtStop ? (
+                  <span className="tag tag-food-picked">
+                    <CheckIcon size={13} /> {pickedFoodAtStop.name}
+                  </span>
+                ) : stop.foodNotes ? (
                   <span className="tag tag-food">
                     <UtensilsIcon size={13} /> Food / Coffee
                   </span>
-                )}
+                ) : null}
                 {stop.plannedDwellMinutes > 0 && (
                   <span className="tag tag-neutral">
                     ~{stop.plannedDwellMinutes}m stop
@@ -345,6 +565,40 @@ export function RouteTab({
                   </span>
                 )}
               </div>
+
+              {/* Inline Selectable Coffee/Lunch/Dinner Picks for this Stop */}
+              {stopFoodOptions.length > 0 && (
+                <div className="stop-food-picker">
+                  <span className="stop-food-label">
+                    {stopFoodOptions[0].slot === 'coffee'
+                      ? 'Pick Flagstaff Coffee Stop:'
+                      : stopFoodOptions[0].slot === 'lunch'
+                        ? 'Pick Lunch Stop:'
+                        : 'Pick Dinner Stop:'}
+                  </span>
+                  <div className="stop-food-pills">
+                    {stopFoodOptions.map((opt) => {
+                      const active =
+                        selectedMeals[getMealSelectionKey(route.id, opt.slot)] === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          className={`stop-food-pill ${active ? 'is-picked' : ''}`}
+                          aria-pressed={active}
+                          onClick={() => onSelectMeal(opt.slot, opt)}
+                        >
+                          {active && <CheckIcon size={13} />}
+                          <span>{opt.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {pickedFoodAtStop && (
+                    <p className="stop-food-vibe">{pickedFoodAtStop.vibe}</p>
+                  )}
+                </div>
+              )}
 
               {/* Detailed Notes */}
               <div className="stop-details">
@@ -368,30 +622,30 @@ export function RouteTab({
                 )}
               </div>
 
-              {/* Navigation & Quick Landmark Sub-Links */}
+              {/* Universal Navigation & Quick Landmark Sub-Links */}
               <div className="stop-nav-block">
-                <a
-                  href={buildGoogleMapsUrl(stop.mapsDestination)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-navigate"
-                >
-                  <NavigationIcon size={16} />
-                  <span>Navigate (Google Maps)</span>
-                </a>
+                {renderNavTrigger(
+                  pickedFoodAtStop ? `${stop.name} · ${pickedFoodAtStop.name}` : stop.name,
+                  primaryDest,
+                  'btn-navigate',
+                  <>
+                    <NavigationIcon size={16} />
+                    <span>{primaryNavLabel}</span>
+                  </>,
+                  `btn-nav-stop-${stop.id}`
+                )}
 
                 {stop.quickLinks && stop.quickLinks.length > 0 && (
                   <div className="quick-links-row">
                     {stop.quickLinks.map((ql) => (
-                      <a
-                        key={ql.label}
-                        href={buildGoogleMapsUrl(ql.destination)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`quick-map-chip chip-${ql.kind}`}
-                      >
-                        {ql.label} ↗
-                      </a>
+                      <span key={ql.label}>
+                        {renderNavTrigger(
+                          `${stop.name} · ${ql.label}`,
+                          ql.destination,
+                          `quick-map-chip chip-${ql.kind}`,
+                          `${ql.label} ↗`
+                        )}
+                      </span>
                     ))}
                   </div>
                 )}

@@ -1,4 +1,4 @@
-import type { ChecklistItem, RouteDefinition, RouteId } from '../types';
+import type { ChecklistItem, FoodOption, MealSlot, RouteDefinition, RouteId } from '../types';
 
 export const VEHICLE_SPECS = {
   name: '2022 MINI JCW Countryman ALL4',
@@ -11,6 +11,70 @@ export const VEHICLE_SPECS = {
 } as const;
 
 export const MPG_PRESETS = [24, 26, 28, 30] as const;
+
+/** Shared Flagstaff Morning Coffee Picks (all 3 routes share Flagstaff ~7:35 AM) */
+export const FLAGSTAFF_COFFEE_OPTIONS: FoodOption[] = [
+  {
+    id: 'flag-matador',
+    slot: 'coffee',
+    name: 'Matador Coffee Roasting',
+    stopId: 'flagstaff',
+    stopLabel: 'Flagstaff · I-17 Side',
+    destination: 'Matador Coffee Roasting Co, 203 S Milton Rd, Flagstaff, AZ',
+    vibe: 'Drive-thru & dog-friendly patio right off I-17 near Chevron (opens 6:30/7 AM)',
+    dogFriendly: true,
+  },
+  {
+    id: 'flag-macys',
+    slot: 'coffee',
+    name: "Macy's European Coffee",
+    stopId: 'flagstaff',
+    stopLabel: 'Flagstaff · Downtown',
+    destination: "Macy's European Coffeehouse, 14 S Beaver St, Flagstaff, AZ",
+    vibe: 'Iconic Flagstaff roaster & fresh bakery, opens 6:00 AM near Thorpe Park',
+    dogFriendly: true,
+  },
+  {
+    id: 'flag-late-train',
+    slot: 'coffee',
+    name: 'Late for the Train',
+    stopId: 'flagstaff',
+    stopLabel: 'Flagstaff · Heritage Sq',
+    destination: 'Late for the Train, 19 E Aspen Ave, Flagstaff, AZ',
+    vibe: 'Craft espresso & breakfast burritos across from Heritage Square (opens 7 AM)',
+  },
+];
+
+/** Shared Arrival Dinner Picks right in Sunnyside / NW Denver (~6:45–7:45 PM) */
+export const SUNNYSIDE_DINNER_OPTIONS: FoodOption[] = [
+  {
+    id: 'den-el-jefe',
+    slot: 'dinner',
+    name: 'El Jefe Denver',
+    stopId: 'denver',
+    stopLabel: 'Sunnyside, Denver',
+    destination: 'El Jefe Denver, 2450 W 44th Ave, Denver, CO',
+    vibe: 'Right in Sunnyside! Warm Colorado-Mexican dinner & tacos (Tue–Sat evenings)',
+  },
+  {
+    id: 'den-hops-pie',
+    slot: 'dinner',
+    name: 'Hops & Pie',
+    stopId: 'denver',
+    stopLabel: 'Near Sunnyside · Tennyson',
+    destination: 'Hops & Pie, 3920 Tennyson St, Denver, CO',
+    vibe: '5 min from Sunnyside — artisan Detroit/NY sourdough pizza & easy takeout',
+  },
+  {
+    id: 'den-fotm',
+    slot: 'dinner',
+    name: 'Fire on the Mountain',
+    stopId: 'denver',
+    stopLabel: 'Highlands · Near Sunnyside',
+    destination: 'Fire on the Mountain, 3801 W 32nd Ave, Denver, CO',
+    vibe: 'Crispy wings, sandwiches & quick pickup minutes from Sunnyside',
+  },
+];
 
 export const ROUTES: Record<RouteId, RouteDefinition> = {
   central: {
@@ -63,7 +127,7 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
         id: 'flagstaff',
         sharedKey: 'flagstaff',
         name: 'Flagstaff, AZ',
-        region: 'Stop 1 · Decision Point',
+        region: 'Stop 1 · Coffee & Decision Point',
         role: 'stop',
         cumulativeMiles: 145,
         legMiles: 145,
@@ -87,6 +151,7 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
             destination: 'Thorpe Park, 191 N Thorpe Rd, Flagstaff, AZ',
           },
         ],
+        foodOptions: FLAGSTAFF_COFFEE_OPTIONS,
         hasTopTier91: true,
         isFuelFillStop: true,
         fuelNotes:
@@ -95,9 +160,9 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
           'Do NOT leave Flagstaff below 100% — next guaranteed Top Tier 91 is Cortez (~267 mi away).',
         isDogFriendly: true,
         dogNotes: 'Grassy dog walk & water break at Thorpe Park (191 N Thorpe Rd).',
-        foodNotes: 'Grab local Flagstaff coffee to go.',
+        foodNotes: 'Morning coffee & breakfast stop — pick Matador, Macy’s, or Late for the Train below.',
         decisionBadge: 'Decision Point: Last easy pivot to I-40 East',
-        summary: 'Local coffee + mandatory 100% Top Tier 91 fill + Thorpe Park dog walk.',
+        summary: 'Local Flagstaff coffee + mandatory 100% Top Tier 91 fill + Thorpe Park dog walk.',
       },
       {
         id: 'cameron',
@@ -161,19 +226,39 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
         mapsDestination: 'Santa Rita Park, 111 S Camino Del Rio, Durango, CO',
         quickLinks: [
           {
-            label: '11th St Station',
-            kind: 'food',
-            destination: '11th Street Station, 1101 Main Ave, Durango, CO',
-          },
-          {
-            label: 'Blacksmith Café',
-            kind: 'food',
-            destination: 'Blacksmith Cafe, 21738 US-160, Durango, CO',
-          },
-          {
-            label: 'Santa Rita Park',
+            label: 'Santa Rita Park (Dog)',
             kind: 'dog',
             destination: 'Santa Rita Park, 111 S Camino Del Rio, Durango, CO',
+          },
+        ],
+        foodOptions: [
+          {
+            id: 'dur-11th',
+            slot: 'lunch',
+            name: '11th Street Station',
+            stopId: 'durango',
+            stopLabel: 'Durango · Downtown',
+            destination: '11th Street Station, 1101 Main Ave, Durango, CO',
+            vibe: 'Food truck collective & espresso bar with dog-friendly courtyard',
+            dogFriendly: true,
+          },
+          {
+            id: 'dur-blacksmith',
+            slot: 'lunch',
+            name: 'Blacksmith Café',
+            stopId: 'durango',
+            stopLabel: 'Durango · US-160 Side',
+            destination: 'Blacksmith Cafe, 21738 US-160, Durango, CO',
+            vibe: 'Highway-side café right on US-160 — zero downtown detour',
+          },
+          {
+            id: 'dur-zia',
+            slot: 'lunch',
+            name: 'Zia Taqueria (South)',
+            stopId: 'durango',
+            stopLabel: 'Durango · By Santa Rita',
+            destination: 'Zia Taqueria, 400 S Camino Del Rio, Durango, CO',
+            vibe: 'Fast fresh burritos & tacos 2 min from Santa Rita Park dog walk',
           },
         ],
         hasTopTier91: true,
@@ -181,13 +266,13 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
         fuelNotes: 'Optional 91 top-off in Durango if you want maximum cushion over Wolf Creek Pass (10,857 ft).',
         isDogFriendly: true,
         dogNotes: 'Full walkable dog break at Santa Rita Park (111 S Camino Del Rio / Animas River Trail).',
-        foodNotes: 'Lunch at 11th Street Station (1101 Main Ave) or highway-side Blacksmith Café (21738 US-160).',
+        foodNotes: 'Normal lunch window (~1:00–1:30 PM) — tap your Durango pick below.',
         summary: 'Lunch stop + full dog walk along the Animas River Trail before Wolf Creek Pass.',
       },
       {
         id: 'poncha-springs',
-        name: 'Poncha Springs, CO',
-        region: 'Stop 5 · Final 91 Top-Off',
+        name: 'Poncha Springs / Salida, CO',
+        region: 'Stop 5 · 91 Top-Off & Early Dinner',
         role: 'stop',
         cumulativeMiles: 653,
         legMiles: 196,
@@ -207,28 +292,61 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
             destination: 'Chipeta Park, Poncha Springs, CO',
           },
         ],
+        foodOptions: [
+          {
+            id: 'poncha-elevation',
+            slot: 'dinner',
+            name: 'Elevation Beer Co.',
+            stopId: 'poncha-springs',
+            stopLabel: 'Poncha Springs · US-50',
+            destination: 'Elevation Beer Company, 115 Pahlone Pkwy, Poncha Springs, CO',
+            vibe: 'Right off US-50/US-285 — dog-friendly patio & rotating food truck',
+            dogFriendly: true,
+          },
+          {
+            id: 'salida-amicas',
+            slot: 'dinner',
+            name: 'Amicas Pizza',
+            stopId: 'poncha-springs',
+            stopLabel: 'Salida · 5 min E',
+            destination: 'Amicas Pizza Microbrew, 127 F St, Salida, CO',
+            vibe: 'Wood-fired sourdough pizza & quick takeout before Kenosha Pass',
+          },
+          {
+            id: 'salida-boathouse',
+            slot: 'dinner',
+            name: 'Boathouse Cantina',
+            stopId: 'poncha-springs',
+            stopLabel: 'Salida · Riverfront',
+            destination: 'Boathouse Cantina, 228 N F St, Salida, CO',
+            vibe: 'Burgers, tacos & warm bowls overlooking the Arkansas River',
+          },
+        ],
         hasTopTier91: true,
         isFuelFillStop: true,
         fuelNotes: 'Top Tier 91 top-off at Conoco (11000 US-50) before US-285 N over Fairplay & Kenosha Pass.',
         isDogFriendly: true,
         dogNotes: 'Grassy dog walk & stretch at Chipeta Park right in Poncha Springs.',
-        summary: 'Top Tier 91 top-off + Chipeta Park dog walk after clearing Wolf Creek Pass.',
+        foodNotes: 'Early dinner option (~5:00 PM) here/Salida — or wait for Sunnyside dinner in Denver.',
+        summary: 'Top Tier 91 top-off + Chipeta Park dog walk + optional early mountain dinner.',
       },
       {
         id: 'denver',
         sharedKey: 'finish',
         name: 'Sunnyside, Denver, CO',
-        region: 'Finish · Destination',
+        region: 'Finish · Arrival Dinner',
         role: 'finish',
         cumulativeMiles: 785,
         legMiles: 132,
         driveMinutesFromPrev: 130,
         plannedDwellMinutes: 0,
         mapsDestination: 'Sunnyside, Denver, CO',
+        foodOptions: SUNNYSIDE_DINNER_OPTIONS,
         hasTopTier91: true,
         isFuelFillStop: false,
         isDogFriendly: true,
-        dogNotes: 'Home stretch complete! Time for a well-earned Denver walk.',
+        dogNotes: 'Home stretch complete! Time for a well-earned Denver neighborhood walk.',
+        foodNotes: 'Normal arrival dinner (~7:15 PM) right in Sunnyside / Highlands.',
         summary: 'Final push over Kenosha Pass (10,000 ft) down US-285 into Sunnyside, Denver.',
       },
     ],
@@ -273,7 +391,7 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
         id: 'flagstaff',
         sharedKey: 'flagstaff',
         name: 'Flagstaff, AZ',
-        region: 'Stop 1 · I-40 East Pivot',
+        region: 'Stop 1 · Coffee & I-40 Pivot',
         role: 'stop',
         cumulativeMiles: 145,
         legMiles: 145,
@@ -297,12 +415,13 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
             destination: 'Thorpe Park, 191 N Thorpe Rd, Flagstaff, AZ',
           },
         ],
+        foodOptions: FLAGSTAFF_COFFEE_OPTIONS,
         hasTopTier91: true,
         isFuelFillStop: true,
         fuelNotes: 'Top Tier 91 fill at Chevron (357 W Forest Meadows St) or Shell (2104 Kachina Blvd).',
         isDogFriendly: true,
         dogNotes: 'Dog walk at Thorpe Park (191 N Thorpe Rd) before jumping onto I-40 East.',
-        foodNotes: 'Local Flagstaff coffee stop.',
+        foodNotes: 'Morning Flagstaff coffee stop — select Matador, Macy’s, or Late for the Train.',
         decisionBadge: 'Decision Point: Pivot onto I-40 East here',
         summary: 'Local coffee + Top Tier 91 fill + Thorpe Park dog walk, then merge onto I-40 East.',
       },
@@ -362,18 +481,48 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
             destination: 'Chevron near I-25 and Paseo Del Norte, Albuquerque, NM',
           },
         ],
+        foodOptions: [
+          {
+            id: 'abq-range',
+            slot: 'lunch',
+            name: 'Range Café (Bernalillo)',
+            stopId: 'albuquerque',
+            stopLabel: 'Bernalillo · I-25 Exit 242',
+            destination: 'Range Cafe, 925 S Camino Del Pueblo, Bernalillo, NM',
+            vibe: 'Iconic NM green chile comfort food right off I-25 north of ABQ',
+          },
+          {
+            id: 'abq-green-jeans',
+            slot: 'lunch',
+            name: 'Green Jeans Food Hall',
+            stopId: 'albuquerque',
+            stopLabel: 'ABQ · Off I-40/I-25',
+            destination: 'Green Jeans Food Hall, 3600 Cutler Ave NE, Albuquerque, NM',
+            vibe: 'Shipping-container food hall (pizza, tacos, burgers) with dog-friendly patio',
+            dogFriendly: true,
+          },
+          {
+            id: 'abq-frontier',
+            slot: 'lunch',
+            name: 'Frontier Restaurant',
+            stopId: 'albuquerque',
+            stopLabel: 'ABQ · Classic Diner',
+            destination: 'Frontier Restaurant, 2400 Central Ave SE, Albuquerque, NM',
+            vibe: 'Fast counter-service green chile stew, burritos & sweet rolls',
+          },
+        ],
         hasTopTier91: true,
         isFuelFillStop: true,
         fuelNotes: 'Full Top Tier 91 fill-up near the I-25 / I-40 corridor before heading north past Santa Fe.',
         isDogFriendly: true,
         dogNotes: 'Full grassy dog walk at North Domingo Baca Park (just off I-25) or Rio Grande Bosque access.',
-        foodNotes: 'Local New Mexico lunch near I-25/I-40.',
-        summary: 'Local lunch + dog-friendly park walk + full Top Tier 91 fill before I-25 North.',
+        foodNotes: 'Normal lunch window (~12:45 PM) — tap Range Café, Green Jeans, or Frontier below.',
+        summary: 'Local NM lunch + dog-friendly park walk + full Top Tier 91 fill before I-25 North.',
       },
       {
         id: 'trinidad',
         name: 'Trinidad, CO',
-        region: 'Stop 4 · Post-Raton Pass',
+        region: 'Stop 4 · Post-Raton Pass & Early Dinner',
         role: 'stop',
         cumulativeMiles: 680,
         legMiles: 212,
@@ -397,28 +546,51 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
             destination: 'Cimino Park, Trinidad, CO',
           },
         ],
+        foodOptions: [
+          {
+            id: 'trin-rinos',
+            slot: 'dinner',
+            name: "Rino's Italian Restaurant",
+            stopId: 'trinidad',
+            stopLabel: 'Trinidad · Main St',
+            destination: "Rino's Restaurant, 400 E Main St, Trinidad, CO",
+            vibe: 'Classic Trinidad Italian comfort food & steaks right off I-25',
+          },
+          {
+            id: 'trin-las-animas',
+            slot: 'dinner',
+            name: 'Las Animas Grill',
+            stopId: 'trinidad',
+            stopLabel: 'Trinidad · Downtown',
+            destination: 'Las Animas Grill, 102 W Main St, Trinidad, CO',
+            vibe: 'Fast warm Southwestern burgers, green chile & bowls off I-25',
+          },
+        ],
         hasTopTier91: true,
         isFuelFillStop: true,
         fuelNotes: 'Top Tier 91 fuel (Conoco, Sinclair, or Shell off I-25) immediately after crossing Raton Pass.',
         isDogFriendly: true,
         dogNotes: 'Walkable grassy break at Central Park or Cimino Park right after crossing Raton Pass (7,834 ft).',
-        summary: 'Top Tier 91 fill + dog walk right after clearing Raton Pass into Colorado.',
+        foodNotes: 'Early dinner option (~4:30 PM) right after Raton Pass — or grab dinner in Sunnyside.',
+        summary: 'Top Tier 91 fill + dog walk + optional early dinner right after clearing Raton Pass.',
       },
       {
         id: 'denver',
         sharedKey: 'finish',
         name: 'Sunnyside, Denver, CO',
-        region: 'Finish · Destination',
+        region: 'Finish · Arrival Dinner',
         role: 'finish',
         cumulativeMiles: 855,
         legMiles: 175,
         driveMinutesFromPrev: 130,
         plannedDwellMinutes: 0,
         mapsDestination: 'Sunnyside, Denver, CO',
+        foodOptions: SUNNYSIDE_DINNER_OPTIONS,
         hasTopTier91: true,
         isFuelFillStop: false,
         isDogFriendly: true,
         dogNotes: 'Arrived in Sunnyside! Unpack and enjoy a Denver neighborhood stroll.',
+        foodNotes: 'Normal dinner arrival (~6:45 PM) — pick El Jefe, Hops & Pie, or Fire on the Mountain.',
         summary: 'Final northbound interstate push past Pueblo & Colorado Springs into Sunnyside, Denver.',
       },
     ],
@@ -474,7 +646,7 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
         id: 'flagstaff',
         sharedKey: 'flagstaff',
         name: 'Flagstaff, AZ',
-        region: 'Stop 1 · Decision Point',
+        region: 'Stop 1 · Coffee & Decision Point',
         role: 'stop',
         cumulativeMiles: 145,
         legMiles: 145,
@@ -498,6 +670,7 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
             destination: 'Thorpe Park, 191 N Thorpe Rd, Flagstaff, AZ',
           },
         ],
+        foodOptions: FLAGSTAFF_COFFEE_OPTIONS,
         hasTopTier91: true,
         isFuelFillStop: true,
         fuelNotes: 'Mandatory 100% Top Tier 91 fill at Chevron or Shell before heading north on US-89.',
@@ -505,7 +678,7 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
           '315 miles to Moab (240 mi to Blanding) with scarce 91 octane. Must leave Flagstaff at 100%.',
         isDogFriendly: true,
         dogNotes: 'Dog walk at Thorpe Park (191 N Thorpe Rd).',
-        foodNotes: 'Local coffee to go in Flagstaff.',
+        foodNotes: 'Morning coffee stop in Flagstaff — pick Matador, Macy’s, or Late for the Train.',
         decisionBadge: 'Decision Point: Last easy pivot before US-89 N',
         summary: 'Local coffee + mandatory 100% Top Tier 91 fill + Thorpe Park dog walk.',
       },
@@ -566,6 +739,35 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
             destination: 'Rotary Park, Moab, UT',
           },
         ],
+        foodOptions: [
+          {
+            id: 'moab-diner',
+            slot: 'lunch',
+            name: 'Moab Diner',
+            stopId: 'moab',
+            stopLabel: 'Moab · US-191 Main St',
+            destination: 'Moab Diner, 189 S Main St, Moab, UT',
+            vibe: 'Year-round classic Main St diner right on US-191 (Mon–Sat, closed Sun)',
+          },
+          {
+            id: 'moab-spitfire',
+            slot: 'lunch',
+            name: 'Spitfire Smokehouse',
+            stopId: 'moab',
+            stopLabel: 'Moab · Open Daily',
+            destination: 'Spitfire Smokehouse, 2 S 100 W, Moab, UT',
+            vibe: 'Open daily in winter — fast brisket sandwiches & BBQ near Swanny Park',
+          },
+          {
+            id: 'moab-brewery',
+            slot: 'lunch',
+            name: 'Moab Brewery',
+            stopId: 'moab',
+            stopLabel: 'Moab · South US-191',
+            destination: 'Moab Brewery, 686 S Main St, Moab, UT',
+            vibe: 'Open daily in winter right on US-191 — hearty burgers & warm soups',
+          },
+        ],
         hasTopTier91: true,
         isFuelFillStop: true,
         fuelNotes:
@@ -574,8 +776,8 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
           '315 miles since Flagstaff! At ≤26 mpg you will drop below 25% reserve before Moab unless you splash 91 in Blanding (~240 mi from Flagstaff).',
         isDogFriendly: true,
         dogNotes: 'Full grassy dog walk at Swanny City Park or Rotary Park.',
-        foodNotes: 'Local lunch in downtown Moab.',
-        summary: 'Mandatory Top Tier 91 fill-up on US-191 + local lunch + grassy park walk.',
+        foodNotes: 'Normal lunch window (~1:10 PM) — year-round winter-open picks below.',
+        summary: 'Mandatory Top Tier 91 fill-up on US-191 + winter-open local lunch + grassy park walk.',
       },
       {
         id: 'grand-junction',
@@ -609,14 +811,14 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
       {
         id: 'silverthorne',
         name: 'Silverthorne / Frisco, CO',
-        region: 'Stop 5 · Optional I-70 Buffer',
+        region: 'Stop 5 · Dinner & I-70 Buffer',
         role: 'optional',
         cumulativeMiles: 760,
         legMiles: 185,
         driveMinutesFromPrev: 155,
         plannedDwellMinutes: 5,
         bufferWeight: 0.6,
-        mapsDestination: 'Silverthorne, CO',
+        mapsDestination: 'Bluebird Market, 325 Blue River Pkwy, Silverthorne, CO',
         quickLinks: [
           {
             label: 'Silverthorne (91)',
@@ -629,18 +831,39 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
             destination: 'Rainbow Park, Silverthorne, CO',
           },
         ],
+        foodOptions: [
+          {
+            id: 'silv-bluebird',
+            slot: 'dinner',
+            name: 'Bluebird Market',
+            stopId: 'silverthorne',
+            stopLabel: 'Silverthorne · I-70 Exit 205',
+            destination: 'Bluebird Market, 325 Blue River Pkwy, Silverthorne, CO',
+            vibe: 'Right off I-70! Chef food hall with 14+ stalls — fast mountain dinner',
+          },
+          {
+            id: 'frisco-orb',
+            slot: 'dinner',
+            name: 'Outer Range + Bird Craft',
+            stopId: 'silverthorne',
+            stopLabel: 'Frisco · I-70 Exit 203',
+            destination: 'Outer Range Brewing Co, 182 Lusher Ct, Frisco, CO',
+            vibe: 'Famous Thai-style fried chicken & warm taproom food hall off I-70',
+          },
+        ],
         hasTopTier91: true,
         isFuelFillStop: false,
         fuelNotes: 'Optional 91 splash if stuck in heavy I-70 ski traffic before Eisenhower Tunnel.',
         isDogFriendly: true,
-        dogNotes: 'Optional quick snow/park dog stretch if traffic stalls before the tunnel.',
-        summary: 'Optional buffer stop if I-70 ski traffic backs up before Eisenhower Tunnel.',
+        dogNotes: 'Optional quick snow/park dog stretch at Rainbow Park if traffic stalls before the tunnel.',
+        foodNotes: 'Prime dinner stop (~6:30 PM) if I-70 ski traffic backs up — or push to Sunnyside.',
+        summary: 'Ideal mountain dinner & I-70 buffer stop before Eisenhower Tunnel.',
       },
       {
         id: 'denver',
         sharedKey: 'finish',
         name: 'Sunnyside, Denver, CO',
-        region: 'Finish · Destination',
+        region: 'Finish · Arrival Dinner',
         role: 'finish',
         cumulativeMiles: 830,
         legMiles: 70,
@@ -648,10 +871,12 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
         plannedDwellMinutes: 0,
         bufferWeight: 0.4,
         mapsDestination: 'Sunnyside, Denver, CO',
+        foodOptions: SUNNYSIDE_DINNER_OPTIONS,
         hasTopTier91: true,
         isFuelFillStop: false,
         isDogFriendly: true,
         dogNotes: 'Made it through Eisenhower Tunnel and into Sunnyside!',
+        foodNotes: 'Arrival dinner (~7:45 PM) right in Sunnyside / Highlands.',
         summary: 'Clear Eisenhower Tunnel (11,158 ft) and descend I-70 East into Sunnyside, Denver.',
       },
     ],
@@ -724,11 +949,27 @@ export const PREFLIGHT_CHECKLIST: ChecklistItem[] = [
   },
 ];
 
-export function buildGoogleMapsUrl(destination: string): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
-}
-
 export function getCheckInKey(routeId: RouteId, stopId: string, sharedKey?: string): string {
   if (sharedKey) return `shared:${sharedKey}`;
   return `${routeId}:${stopId}`;
+}
+
+export function getMealSelectionKey(routeId: RouteId, slot: MealSlot): string {
+  if (slot === 'coffee') return 'shared:coffee';
+  return `${routeId}:${slot}`;
+}
+
+export function getRouteMealGroups(route: RouteDefinition): Record<MealSlot, FoodOption[]> {
+  const groups: Record<MealSlot, FoodOption[]> = {
+    coffee: [],
+    lunch: [],
+    dinner: [],
+  };
+  for (const stop of route.stops) {
+    if (!stop.foodOptions) continue;
+    for (const opt of stop.foodOptions) {
+      groups[opt.slot].push(opt);
+    }
+  }
+  return groups;
 }

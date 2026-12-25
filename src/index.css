@@ -2580,3 +2580,401 @@ a {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ==========================================================================
+   Universal Navigation App Selector & Chooser Sheet
+   ========================================================================== */
+
+.nav-mode-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 10px;
+  border-top: 1.5px dashed rgba(255, 255, 255, 0.12);
+}
+
+.nav-mode-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nav-mode-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.nav-mode-active {
+  font-size: 0.75rem;
+  font-weight: 900;
+  color: var(--cyan);
+}
+
+.nav-pref-row {
+  gap: 4px;
+  padding: 4px;
+}
+
+.seg-btn-sm {
+  min-height: 38px;
+  font-size: 0.76rem;
+  padding: 0 4px;
+}
+
+.nav-target-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border-subtle);
+  font-size: 0.83rem;
+  font-weight: 650;
+  color: var(--text-secondary);
+}
+
+.nav-target-box svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.nav-provider-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.nav-provider-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  padding: 10px 14px;
+  border-radius: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  transition: transform 0.14s var(--spring), filter 0.15s ease;
+}
+
+.nav-provider-btn:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.nav-provider-btn:active {
+  transform: translateY(2px);
+}
+
+.nav-provider-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.nav-provider-text strong {
+  font-size: 0.93rem;
+  font-weight: 900;
+}
+
+.nav-provider-text span {
+  font-size: 0.74rem;
+  opacity: 0.85;
+}
+
+.nav-provider-arrow {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.nav-provider-google {
+  background: var(--cobalt);
+  color: #ffffff;
+  box-shadow: 0 4px 0 var(--cobalt-deep);
+}
+
+.nav-provider-waze {
+  background: var(--cyan);
+  color: #051621;
+  box-shadow: 0 4px 0 var(--cyan-deep);
+}
+
+.nav-provider-apple {
+  background: var(--lime);
+  color: #052111;
+  box-shadow: 0 4px 0 var(--lime-deep);
+}
+
+.nav-provider-geo {
+  background: var(--marigold);
+  color: #1f1600;
+  box-shadow: 0 4px 0 var(--marigold-deep);
+}
+
+.nav-pref-bar {
+  padding-top: 10px;
+  border-top: 1.5px dashed var(--border-subtle);
+}
+
+/* ==========================================================================
+   Quick-Select Coffee, Lunch & Dinner Planner Card
+   ========================================================================== */
+
+.meal-planner-card {
+  background: linear-gradient(160deg, #16233d 0%, #11192d 100%);
+  border: 2px solid rgba(255, 199, 0, 0.36);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 6px 0 rgba(4, 8, 18, 0.55);
+}
+
+.meal-slot-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1.5px dashed rgba(255, 255, 255, 0.11);
+}
+
+.meal-slot-block:first-of-type {
+  padding-top: 2px;
+  border-top: none;
+}
+
+.meal-slot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.meal-slot-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.meal-slot-coffee .meal-slot-title svg {
+  color: var(--marigold);
+}
+
+.meal-slot-lunch .meal-slot-title svg {
+  color: var(--lime);
+}
+
+.meal-slot-dinner .meal-slot-title svg {
+  color: var(--coral);
+}
+
+.meal-slot-eta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 850;
+  color: var(--cyan);
+}
+
+.meal-chips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px;
+}
+
+.meal-chip-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  min-height: 54px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-input);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
+  transition: transform 0.14s var(--spring), background 0.15s ease, border-color 0.15s ease;
+}
+
+.meal-chip-btn:hover {
+  background: var(--bg-elevated);
+}
+
+.meal-chip-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+.meal-chip-btn.is-picked {
+  background: var(--marigold);
+  border-color: #ffffff;
+  color: #1c1300;
+  box-shadow: 0 3px 0 var(--marigold-deep);
+}
+
+.meal-slot-lunch .meal-chip-btn.is-picked {
+  background: var(--lime);
+  color: #052111;
+  box-shadow: 0 3px 0 var(--lime-deep);
+}
+
+.meal-slot-dinner .meal-chip-btn.is-picked {
+  background: var(--coral);
+  color: #ffffff;
+  box-shadow: 0 3px 0 var(--coral-deep);
+}
+
+.meal-chip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.meal-chip-name {
+  font-size: 0.83rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.meal-chip-sub {
+  font-size: 0.7rem;
+  font-weight: 650;
+  opacity: 0.78;
+}
+
+.meal-selected-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+}
+
+.meal-selected-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.meal-selected-info strong {
+  font-size: 0.83rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.meal-selected-info span {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.btn-meal-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--cobalt);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 3px 0 var(--cobalt-deep);
+}
+
+.btn-meal-nav:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--cobalt-deep);
+}
+
+/* Inline Stop Card Food Picker */
+.stop-food-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 199, 0, 0.08);
+  border: 1.5px solid rgba(255, 199, 0, 0.28);
+}
+
+.stop-food-label {
+  font-size: 0.72rem;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--marigold);
+}
+
+.stop-food-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stop-food-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s var(--spring), background 0.15s ease;
+}
+
+.stop-food-pill:active {
+  transform: scale(0.95);
+}
+
+.stop-food-pill.is-picked {
+  background: var(--marigold);
+  border-color: #ffffff;
+  color: #1c1300;
+}
+
+.stop-food-vibe {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.tag-food-picked {
+  background: var(--marigold);
+  color: #1c1300;
+}
+
+button.quick-map-chip {
+  cursor: pointer;
+}

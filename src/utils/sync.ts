@@ -48,6 +48,10 @@ export function encodeTripStateToSyncToken(state: TripState): string {
     c: compactCheckIns,
   };
 
+  if (Object.keys(state.selectedMeals).length > 0) {
+    payload.f = state.selectedMeals;
+  }
+
   return toBase64Url(JSON.stringify(payload));
 }
 
@@ -65,12 +69,12 @@ export interface DecodedSyncState {
   dogTimerStartMs: number | null;
   checkIns: Record<string, StopCheckIn>;
   checkInCount: number;
+  selectedMeals?: Record<string, string>;
 }
 
 export function decodeSyncToken(rawInput: string): DecodedSyncState | null {
   try {
     let token = rawInput.trim();
-    // Allow pasting a full URL or just the token
     const hashMatch = token.match(/[#?&]sync=([A-Za-z0-9\-_]+)/);
     if (hashMatch?.[1]) {
       token = hashMatch[1];
@@ -110,6 +114,14 @@ export function decodeSyncToken(rawInput: string): DecodedSyncState | null {
       }
     }
 
+    let selectedMeals: Record<string, string> | undefined;
+    if (parsed.f && typeof parsed.f === 'object') {
+      selectedMeals = {};
+      for (const [k, v] of Object.entries(parsed.f)) {
+        if (typeof v === 'string') selectedMeals[k] = v;
+      }
+    }
+
     return {
       selectedRoute: parsed.r,
       departureTime: parsed.d,
@@ -118,6 +130,7 @@ export function decodeSyncToken(rawInput: string): DecodedSyncState | null {
       dogTimerStartMs,
       checkIns,
       checkInCount,
+      selectedMeals,
     };
   } catch {
     return null;
