@@ -76,7 +76,7 @@ export function RoutePickerModal({
             return (
               <div
                 key={id}
-                className={`route-option-card ${isSelected ? 'is-selected' : ''}`}
+                className={`route-option-card route-theme-${id} ${isSelected ? 'is-selected' : ''}`}
               >
                 <div className="route-option-head">
                   <div>

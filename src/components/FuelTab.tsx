@@ -158,7 +158,11 @@ export function FuelTab({
                     key={bar}
                     type="button"
                     className={`mini-bar-btn ${filled ? 'is-filled' : ''} ${
-                      bar <= 2 && filled ? 'is-low' : ''
+                      bar <= 2 && filled
+                        ? 'is-low'
+                        : bar <= 4 && filled
+                          ? 'is-mid'
+                          : ''
                     }`}
                     onClick={() => onChangeDashGaugePct(pct)}
                     aria-label={`Set fuel gauge to ${bar} of 8 bars (${pct}%)`}

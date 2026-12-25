@@ -15,7 +15,7 @@ export const MPG_PRESETS = [24, 26, 28, 30] as const;
 export const ROUTES: Record<RouteId, RouteDefinition> = {
   central: {
     id: 'central',
-    shortName: 'Central · Wolf Creek',
+    shortName: 'Central · Wolf Crk',
     name: 'Central Route — Durango & Wolf Creek Pass',
     subtitle: 'Shortest distance via Four Corners & US-285',
     corridor:
@@ -236,7 +236,7 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
 
   eastern: {
     id: 'eastern',
-    shortName: 'Eastern · I-40 / I-25',
+    shortName: 'Eastern · I-40/25',
     name: 'Eastern Route — Albuquerque & I-25',
     subtitle: 'All-interstate winter weather fallback',
     corridor:
@@ -426,7 +426,7 @@ export const ROUTES: Record<RouteId, RouteDefinition> = {
 
   western: {
     id: 'western',
-    shortName: 'Western · Moab & I-70',
+    shortName: 'Western · Moab/70',
     name: 'Western Route — Moab & I-70',
     subtitle: 'Scenic red-rock corridor via Monument Valley & I-70',
     corridor:

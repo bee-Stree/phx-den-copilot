@@ -66,6 +66,14 @@ export function DrivingHud({
         <div className="hud-topbar">
           <div className="brand-block">
             <div className="brand-title-row">
+              <span className="brand-emblem" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M4 15.5L6.5 9.5C7 8.3 8.1 7.5 9.4 7.5H14.6C15.9 7.5 17 8.3 17.5 9.5L20 15.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/>
+                  <rect x="3" y="13.5" width="18" height="5" rx="2.5" fill="currentColor"/>
+                  <circle cx="7.5" cy="18.5" r="2.2" fill="#0B0F1A" stroke="currentColor" strokeWidth="1.8"/>
+                  <circle cx="16.5" cy="18.5" r="2.2" fill="#0B0F1A" stroke="currentColor" strokeWidth="1.8"/>
+                </svg>
+              </span>
               <h1 className="brand-title">PHX → DEN Co-Pilot</h1>
               {isOffline ? (
                 <span className="status-chip status-offline" title="Running offline from local cache">

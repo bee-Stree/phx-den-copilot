@@ -48,8 +48,71 @@ export function RouteTab({
 }: RouteTabProps) {
   const fuelMap = new Map(fuelProjections.map((p) => [p.stop.id, p]));
 
+  // Compute live trip progress miles from furthest checked-in stop
+  let completedMiles = 0;
+  for (let i = route.stops.length - 1; i >= 0; i--) {
+    const s = route.stops[i];
+    const ci = checkIns[getCheckInKey(route.id, s.id, s.sharedKey)];
+    if (ci?.arrivedAt != null || ci?.departedAt != null) {
+      completedMiles = s.cumulativeMiles;
+      break;
+    }
+  }
+  const tripProgressPct = Math.min(
+    100,
+    Math.max(4, Math.round((completedMiles / route.totalMiles) * 100))
+  );
+  const milesRemaining = Math.max(0, route.totalMiles - completedMiles);
+
   return (
     <section className="tab-panel" aria-label="Route timeline and stops">
+      {/* Playful Live MINI Trip Progress Strip */}
+      <div className="trip-voyage-card">
+        <div className="voyage-head">
+          <div className="voyage-endpoints">
+            <span className="voyage-code">PHX</span>
+            <span className="voyage-arrow">→</span>
+            <span className="voyage-code">DEN</span>
+            <span className="voyage-route-tag">{route.shortName}</span>
+          </div>
+          <span className="voyage-miles-left">
+            {completedMiles > 0
+              ? `${milesRemaining} mi left`
+              : `${route.totalMiles} mi total`}
+          </span>
+        </div>
+
+        <div className="voyage-track-wrap" aria-hidden="true">
+          <div className="voyage-track">
+            <div className="voyage-fill" style={{ width: `${tripProgressPct}%` }} />
+            {route.stops.map((s) => {
+              const leftPct = (s.cumulativeMiles / route.totalMiles) * 100;
+              const isPassed = s.cumulativeMiles <= completedMiles && completedMiles > 0;
+              return (
+                <span
+                  key={s.id}
+                  className={`voyage-dot ${isPassed ? 'is-passed' : ''} ${
+                    s.isFuelFillStop ? 'is-fuel' : ''
+                  }`}
+                  style={{ left: `${leftPct}%` }}
+                />
+              );
+            })}
+            <span
+              className="voyage-car-badge"
+              style={{ left: `${Math.min(96, Math.max(4, tripProgressPct))}%` }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M3.5 14.5L6.2 9C6.8 7.8 8 7 9.3 7H14.7C16 7 17.2 7.8 17.8 9L20.5 14.5" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round"/>
+                <rect x="2.5" y="13" width="19" height="5.5" rx="2.75" fill="currentColor"/>
+                <circle cx="7.5" cy="18.5" r="2.2" fill="#0B0F1A" stroke="currentColor" strokeWidth="1.8"/>
+                <circle cx="16.5" cy="18.5" r="2.2" fill="#0B0F1A" stroke="currentColor" strokeWidth="1.8"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+      </div>
+
       {/* Route Advisory & Buffer Toggle Banner */}
       <div className="advisory-card">
         <div className="advisory-head">

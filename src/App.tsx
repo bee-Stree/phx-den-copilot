@@ -272,7 +272,7 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-route={state.selectedRoute}>
       <DrivingHud
         route={route}
         departureTime={state.departureTime}

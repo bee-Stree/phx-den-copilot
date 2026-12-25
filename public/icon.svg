@@ -1,12 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="108" fill="#0b0f15"/>
-  <rect x="28" y="28" width="456" height="456" rx="84" fill="#131923" stroke="#263244" stroke-width="10"/>
-  <!-- Stylized mountain & highway emblem -->
-  <path d="M96 346 L202 186 L264 268 L314 206 L416 346 Z" fill="#1d2838" stroke="#38bdf8" stroke-width="12" stroke-linejoin="round"/>
-  <!-- Snow cap accent -->
-  <path d="M168 238 L202 186 L232 226 L206 218 L188 238 Z" fill="#e2e8f0"/>
-  <!-- Highway northbound chevron in MINI JCW Chili Red -->
-  <path d="M256 108 L338 228 L286 228 L286 382 L226 382 L226 228 L174 228 Z" fill="#e1261c"/>
-  <rect x="249" y="246" width="14" height="36" rx="7" fill="#ffffff"/>
-  <rect x="249" y="302" width="14" height="36" rx="7" fill="#ffffff"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#152347"/>
+      <stop offset="100%" stop-color="#090e1a"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffd426"/>
+      <stop offset="100%" stop-color="#ff6e1a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <!-- Playful desert-to-alpine sun disc -->
+  <circle cx="352" cy="154" r="68" fill="url(#sun)"/>
+  <!-- Bold saturated mountain peaks -->
+  <path d="M68 378 L194 188 L266 284 L322 212 L444 378 Z" fill="#1e3a6e" stroke="#00d4ff" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M160 240 L194 188 L224 230 L198 220 L180 240 Z" fill="#ffffff"/>
+  <!-- Chunky northbound chili-coral highway chevron -->
+  <path d="M256 104 L344 230 L288 230 L288 394 L224 394 L224 230 L168 230 Z" fill="#ff473e" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
+  <rect x="247" y="250" width="18" height="38" rx="9" fill="#ffd426"/>
+  <rect x="247" y="310" width="18" height="38" rx="9" fill="#2df287"/>
 </svg>

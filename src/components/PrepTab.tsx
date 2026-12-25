@@ -51,7 +51,7 @@ export function PrepTab({
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="dot-card"
+              className={`dot-card dot-card-${link.id}`}
             >
               <div className="dot-card-top">
                 <span className="dot-state-badge">{link.state}</span>
