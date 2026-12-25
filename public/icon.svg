@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="108" fill="#0b0f15"/>
+  <rect x="28" y="28" width="456" height="456" rx="84" fill="#131923" stroke="#263244" stroke-width="10"/>
+  <!-- Stylized mountain & highway emblem -->
+  <path d="M96 346 L202 186 L264 268 L314 206 L416 346 Z" fill="#1d2838" stroke="#38bdf8" stroke-width="12" stroke-linejoin="round"/>
+  <!-- Snow cap accent -->
+  <path d="M168 238 L202 186 L232 226 L206 218 L188 238 Z" fill="#e2e8f0"/>
+  <!-- Highway northbound chevron in MINI JCW Chili Red -->
+  <path d="M256 108 L338 228 L286 228 L286 382 L226 382 L226 228 L174 228 Z" fill="#e1261c"/>
+  <rect x="249" y="246" width="14" height="36" rx="7" fill="#ffffff"/>
+  <rect x="249" y="302" width="14" height="36" rx="7" fill="#ffffff"/>
+</svg>

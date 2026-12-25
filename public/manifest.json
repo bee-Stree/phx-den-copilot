@@ -1,0 +1,31 @@
+{
+  "name": "PHX → DEN Co-Pilot",
+  "short_name": "PHX→DEN",
+  "description": "Offline-first winter road trip co-pilot for Scottsdale, AZ to Sunnyside, Denver, CO (2022 MINI JCW Countryman ALL4).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090c10",
+  "theme_color": "#0b0f15",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
