@@ -89,12 +89,20 @@ export function computeDashGaugeCheck(
   );
   const currentStop = route.stops[idx] ?? route.stops[0];
 
-  // Find next stop after currentStop that has verified Top Tier 91 (or final destination)
+  // Find next planned Top Tier 91 fill stop after currentStop (falling back to any 91 stop or destination)
   let nextFuelStop: RouteStop | null = null;
   for (let i = idx + 1; i < route.stops.length; i++) {
-    if (route.stops[i].hasTopTier91) {
+    if (route.stops[i].isFuelFillStop) {
       nextFuelStop = route.stops[i];
       break;
+    }
+  }
+  if (!nextFuelStop) {
+    for (let i = idx + 1; i < route.stops.length; i++) {
+      if (route.stops[i].hasTopTier91) {
+        nextFuelStop = route.stops[i];
+        break;
+      }
     }
   }
   if (!nextFuelStop && idx < route.stops.length - 1) {
